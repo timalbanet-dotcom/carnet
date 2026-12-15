@@ -65,6 +65,29 @@ async function start() {
   bindAlbum();
 }
 
+// Keep all names and route details in the encrypted album.
+function formatItinerary() {
+  const panel = document.querySelector('.overview-index');
+  const links = panel.querySelectorAll('a');
+  const heading = document.createElement('div');
+  heading.className = 'itinerary-title';
+  const title = document.createElement('span');
+  title.textContent = document.querySelector('.subtitle').textContent;
+  const count = document.createElement('small');
+  count.textContent = links.length + (links.length === 1 ? ' étape' : ' étapes');
+  heading.append(title, count);
+  panel.prepend(heading);
+  for (const link of links) {
+    const frame = document.getElementById(link.getAttribute('href').slice(1));
+    const stop = frame?.closest('.stop');
+    const badge = stop?.querySelector('.badge');
+    const shape = badge && Array.from(badge.classList).find(c => c.startsWith('shape-'));
+    if (shape) link.querySelector('.mini-badge').classList.add(shape);
+    const kind = stop?.querySelector('.kind')?.textContent;
+    if (kind) link.setAttribute('aria-label', Array.from(link.children, c => c.textContent).join(' · ') + ' · ' + kind);
+  }
+}
+
 function bindAlbum() {
   const $ = selector => document.querySelector(selector);
   const viewer = $('#photo-viewer');
@@ -73,10 +96,11 @@ function bindAlbum() {
   const status = $('.viewer-note span');
   const again = $('.again');
   const back = $('.to-map');
-  const chart = $('.map-card');
+  const atlas = $('.atlas');
   const all = Array.from(document.querySelectorAll('.photo'));
   const images = all.map(item => item.querySelector('img'));
   document.title = $('h1').textContent + ' · ' + $('.subtitle').textContent;
+  formatItinerary();
   let index = 0;
   let generation = 0;
   document.querySelectorAll('.map-hit').forEach(a => {
@@ -165,7 +189,7 @@ function bindAlbum() {
     const dy = e.changedTouches[0].clientY - first.clientY;
     if (Math.abs(dx) > Math.max(42,Math.abs(dy)*1.5)) show(index + (dx < 0 ? 1 : -1));
   }, {passive:true});
-  function updateBack() { back.hidden = chart.getBoundingClientRect().bottom > 0; }
+  function updateBack() { back.hidden = atlas.getBoundingClientRect().bottom > 0; }
   window.addEventListener('scroll', updateBack, {passive:true});
   window.addEventListener('resize', updateBack);
   updateBack();
