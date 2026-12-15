@@ -155,10 +155,16 @@ a:focus-visible,button:focus-visible{outline:3px solid #b17632;outline-offset:4p
   .overview-index section{grid-template-columns:minmax(0,1fr)}
   .overview-index h3{display:flex;gap:.4rem;align-items:baseline;flex-wrap:wrap;padding:0}
 }
-.photo img,.frame:first-child:last-child img{height:auto;aspect-ratio:auto;image-orientation:from-image;object-fit:contain}
-.photo img[width="1200"]{aspect-ratio:3/4}
-.photo img[width="1600"]{aspect-ratio:4/3}
-.photo{position:relative}
+/* Reserve the full frame even before a lazy thumbnail has a source. */
+.photo{position:relative;overflow:hidden}
+.photo img[width][height]{height:auto;image-orientation:from-image;object-fit:contain}
+.photo img[width="1200"][height="1600"]{aspect-ratio:3/4}
+.photo img[width="1600"][height="1200"]{aspect-ratio:4/3}
+@supports selector(:has(*)){
+  .photo:has(>img[width="1200"][height="1600"]){aspect-ratio:3/4}
+  .photo:has(>img[width="1600"][height="1200"]){aspect-ratio:4/3}
+  .photo img[width][height]{position:absolute;inset:0;height:100%}
+}
 .photo img:not([src]){visibility:hidden}
 .photo:has(img:not([src]))::after,.photo.failed::after{content:"Chargement…";position:absolute;inset:0;display:grid;place-items:center;padding:.5rem;color:var(--forest);font-size:.88rem}
 .photo.failed:has(img:not([src]))::after,.photo.failed::after{content:"Toucher pour recharger"}
